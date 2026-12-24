@@ -10,11 +10,12 @@ tags: [kubernetes, helm, kubernetes-upgrades, cert-manager, ingress-nginx, upgra
 Update, December 2026: upgradescope, the scanner in this post, is archived at
 v0.3.1. Its data stops there, so its answers get less reliable with time: an old
 end-of-life date or a missing removed API can read as "ready". Use
-[pluto](https://github.com/FairwindsOps/pluto) for manifests and Helm releases,
-or [kube-upgrade-check](https://github.com/runtimez-com/kube-upgrade-check) for
-a live cluster. If you still run its in-cluster agent, uninstall it or set
-`rbac.helmSecrets=false`: by default it can read every Secret and ConfigMap in
-the cluster.
+[pluto](https://github.com/FairwindsOps/pluto) for removed APIs in manifests and
+Helm releases, or
+[kube-upgrade-check](https://github.com/runtimez-com/kube-upgrade-check) for a
+live cluster, add-ons included. If you still run its in-cluster agent, uninstall
+it or set `rbac.helmSecrets=false`: by default it can read every Secret and
+ConfigMap in the cluster.
 
 Helm renders cert-manager 1.21.2 for Kubernetes 1.37 without an error.
 Upstream supports the 1.21 line on Kubernetes 1.33 through 1.36. It is one of
