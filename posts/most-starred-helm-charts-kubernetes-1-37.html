@@ -103,6 +103,7 @@
 
       <main id="main">
         <section>
+        <p>Update, December 2026: upgradescope, the scanner in this post, is archived at v0.3.1. Its data stops there, so its answers get less reliable with time: an old end-of-life date or a missing removed API can read as "ready". Use <a href="https://github.com/FairwindsOps/pluto" rel="noopener">pluto</a> for manifests and Helm releases, or <a href="https://github.com/runtimez-com/kube-upgrade-check" rel="noopener">kube-upgrade-check</a> for a live cluster. If you still run its in-cluster agent, uninstall it or set <code>rbac.helmSecrets=false</code>: by default it can read every Secret and ConfigMap in the cluster.</p>
         <p>Helm renders cert-manager 1.21.2 for Kubernetes 1.37 without an error. Upstream supports the 1.21 line on Kubernetes 1.33 through 1.36. It is one of three charts I found blocked at 1.37 among the 50 most-starred on Artifact Hub. None of the 42 charts I could scan uses a Kubernetes API that 1.37 removes or deprecates, so an API deprecation scanner would have passed all three.</p>
         <p>On 2026-10-12 I took those 50 charts, each at its latest stable version, and ran this for every one of them:</p>
         <pre><code>export KUBECONFIG=/dev/null
@@ -110,7 +111,7 @@ helm pull --repo &lt;url&gt; &lt;name&gt; --version &lt;version&gt;
 helm template survey &lt;tgz&gt; --namespace survey --include-crds \
   --kube-version 1.37.0 --output-dir rendered-1.37
 upgradescope scan --files rendered-1.37 --target 1.37 --output json --fail-on never</code></pre>
-        <p>Then the same with <code>--kube-version 1.36.0</code> and <code>--target 1.36</code>. Every chart was rendered at its default values, and no cluster was involved. The only network traffic was Artifact Hub's API and the chart repositories. The scanner is upgradescope, which I maintain, at the published v0.3.0 release. Two charts had a prerelease as their latest version, so I used the newest stable one: cilium 1.20.2 and istiod 1.30.5. The run started at 05:24:48 UTC and finished at 05:31:23.</p>
+        <p>Then the same with <code>--kube-version 1.36.0</code> and <code>--target 1.36</code>. Every chart was rendered at its default values, and no cluster was involved. The only network traffic was Artifact Hub's API and the chart repositories. The scanner is upgradescope, a project of mine, at the published v0.3.0 release. Two charts had a prerelease as their latest version, so I used the newest stable one: cilium 1.20.2 and istiod 1.30.5. The run started at 05:24:48 UTC and finished at 05:31:23.</p>
         <p>Every chart's record, the harness and the method are on the <a href="https://abd-ulbasit.github.io/upgradescope/research/helm-chart-survey-2026-10/" rel="noopener">dataset page</a>.</p>
         </section>
         <section>
@@ -196,9 +197,9 @@ upgradescope scan --files rendered --target 1.37</code></pre>
         <pre><code>upgradescope scan --target 1.37</code></pre>
         <p>A live scan also reads the Helm releases stored in the cluster and their charts' <code>kubeVersion</code>, objects written through a removed API (from <code>managedFields</code>), the apiserver's deprecated-API request metric, and version skew. Exit code 0 means the gate passed, 2 that it failed. In CI:</p>
         <pre><code>- run: helm template my-release ./chart --kube-version 1.37.0 --output-dir rendered
-- uses: abd-ulbasit/upgradescope@v0.3.0
-  with: {path: rendered, target: "1.37", version: v0.3.0}</code></pre>
-        <p><a href="https://github.com/runtimez-com/kube-upgrade-check" rel="noopener">kube-upgrade-check</a> checks a live cluster for objects still written at removed API versions, as upgradescope does, and also for control-plane flags and kubelet settings the target refuses to start with, and for preflight problems such as disruption budgets that block a drain. upgradescope has no preflight yet. <a href="https://github.com/FairwindsOps/pluto" rel="noopener">pluto</a> and <a href="https://github.com/doitintl/kube-no-trouble" rel="noopener">kubent</a> are small, single-purpose binaries for API deprecations. On this sample, deprecations happened to be the part with nothing to find.</p>
+- uses: abd-ulbasit/upgradescope@v0.3.1
+  with: {path: rendered, target: "1.37", version: v0.3.1}</code></pre>
+        <p><a href="https://github.com/runtimez-com/kube-upgrade-check" rel="noopener">kube-upgrade-check</a> checks a live cluster for objects still written at removed API versions, as upgradescope does, and also for control-plane flags and kubelet settings the target refuses to start with, and for preflight problems such as disruption budgets that block a drain. upgradescope has no preflight. <a href="https://github.com/FairwindsOps/pluto" rel="noopener">pluto</a> and <a href="https://github.com/doitintl/kube-no-trouble" rel="noopener">kubent</a> are small, single-purpose binaries for API deprecations. On this sample, deprecations happened to be the part with nothing to find.</p>
         </section>
         <section>
         <h2>What this does not tell you</h2>

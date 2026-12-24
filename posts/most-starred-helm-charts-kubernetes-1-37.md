@@ -7,6 +7,15 @@ tags: [kubernetes, helm, kubernetes-upgrades, cert-manager, ingress-nginx, upgra
 
 # The 50 most-starred Helm charts, rendered for Kubernetes 1.37
 
+Update, December 2026: upgradescope, the scanner in this post, is archived at
+v0.3.1. Its data stops there, so its answers get less reliable with time: an old
+end-of-life date or a missing removed API can read as "ready". Use
+[pluto](https://github.com/FairwindsOps/pluto) for manifests and Helm releases,
+or [kube-upgrade-check](https://github.com/runtimez-com/kube-upgrade-check) for
+a live cluster. If you still run its in-cluster agent, uninstall it or set
+`rbac.helmSecrets=false`: by default it can read every Secret and ConfigMap in
+the cluster.
+
 Helm renders cert-manager 1.21.2 for Kubernetes 1.37 without an error.
 Upstream supports the 1.21 line on Kubernetes 1.33 through 1.36. It is one of
 three charts I found blocked at 1.37 among the 50 most-starred on Artifact
@@ -28,7 +37,7 @@ upgradescope scan --files rendered-1.37 --target 1.37 --output json --fail-on ne
 Then the same with `--kube-version 1.36.0` and `--target 1.36`. Every chart
 was rendered at its default values, and no cluster was involved. The only
 network traffic was Artifact Hub's API and the chart repositories. The
-scanner is upgradescope, which I maintain, at the published v0.3.0 release.
+scanner is upgradescope, a project of mine, at the published v0.3.0 release.
 Two charts had a prerelease as their latest version, so I used the newest
 stable one: cilium 1.20.2 and istiod 1.30.5. The run started at 05:24:48 UTC
 and finished at 05:31:23.
@@ -180,15 +189,15 @@ skew. Exit code 0 means the gate passed, 2 that it failed. In CI:
 
 ```yaml
 - run: helm template my-release ./chart --kube-version 1.37.0 --output-dir rendered
-- uses: abd-ulbasit/upgradescope@v0.3.0
-  with: {path: rendered, target: "1.37", version: v0.3.0}
+- uses: abd-ulbasit/upgradescope@v0.3.1
+  with: {path: rendered, target: "1.37", version: v0.3.1}
 ```
 
 [kube-upgrade-check](https://github.com/runtimez-com/kube-upgrade-check)
 checks a live cluster for objects still written at removed API versions, as
 upgradescope does, and also for control-plane flags and kubelet settings the
 target refuses to start with, and for preflight problems such as disruption
-budgets that block a drain. upgradescope has no preflight yet.
+budgets that block a drain. upgradescope has no preflight.
 [pluto](https://github.com/FairwindsOps/pluto) and
 [kubent](https://github.com/doitintl/kube-no-trouble) are small,
 single-purpose binaries for API deprecations. On this sample, deprecations
