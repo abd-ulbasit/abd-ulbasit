@@ -45,275 +45,123 @@
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
-    <div class="wrap">
+    <div class="wrap home">
       <header>
         <h1>Abdul Basit Sajid</h1>
-        <p class="tagline">
-          Backend and infrastructure engineer. Go, Postgres, Kubernetes. Most of
-          what follows is a number and how it was measured.
+        <p>
+          Backend and infrastructure engineer. Go, Postgres, Kubernetes. Three
+          years in, remote for
+          <a href="https://www.eliteitteam.com/" rel="noopener">EliteITTeam</a>
+          (Manchester, UK) from Pakistan.
         </p>
       </header>
 
       <main id="main">
-        <p class="lede">
-          Three years in, remote for
-          <a href="https://www.eliteitteam.com/" rel="noopener">EliteITTeam</a>
-          (Manchester, UK) from Pakistan. The work I would point at first is a
-          real-time GPU inference backend that went from a ~120-user ceiling on
-          one L4 to a load-tested 500 on four L40Ses, where the finding that
-          mattered was that the constraint had never been the hardware. The second is a
-          capacity analysis where the correct recommendation turned out to be
-          that we not build the system at all.
-        </p>
-
-        <section aria-labelledby="numbers">
-          <h2 id="numbers">Three numbers, and where they came from</h2>
-          <ul class="metrics">
-            <li>
-              <span class="figure">
-                <span class="from">~120</span><span class="arrow">→</span>500
-                concurrent users
-              </span>
-              <p>
-                Real-time GPU inference backend, one L4 to four L40Ses. A
-                comfortable ceiling of 500 at 97.9% delivery, and 700 at 99.4%
-                on the same four GPUs at a higher container density. GPU
-                utilisation sat at 0&ndash;13% under normal load, reaching 83%
-                only at 150 users: the ceiling was the Python GIL, not the
-                hardware.
-                <a href="work/real-time-inference.html">How that was found →</a>
-              </p>
-            </li>
-            <li>
-              <span class="figure">
-                <span class="from">61.9 s</span><span class="arrow">→</span>1.9 s
-              </span>
-              <p>
-                Branching a 5 GiB Postgres database in pgoverlay, after finding
-                that Postgres opens every file read-write before replaying its
-                log, and OverlayFS copies a file whole when it is opened that
-                way. The writable layer
-                went from 5.05 GiB to 33 MiB.
-                <a href="work/pgoverlay.html">The diagnosis →</a>
-              </p>
-            </li>
-            <li>
-              <span class="figure">
-                <span class="from">$206k/mo</span><span class="arrow">→</span>$475&ndash;570k/mo
-              </span>
-              <p>
-                A correction, not a saving. The internal projection for scaling
-                to 60,000 users assumed 200 users per GPU box; measured capacity
-                was about 90, which more than doubles the real cost. I also
-                found that GPUs are excluded from GCP's Flexible committed-use
-                discounts, so the commitment plan could not rescue it either. My
-                recommendation was that we not build it. We didn't.
-              </p>
-            </li>
-          </ul>
+        <section aria-labelledby="work">
+          <h2 id="work">Work</h2>
+          <div>
+            <p>
+              Took a real-time GPU inference backend from a ~120-user ceiling on
+              one L4 to a load-tested 500 on four L40Ses. GPU utilisation sat at
+              0&ndash;13% under normal load: the ceiling was the Python GIL, not
+              the hardware.
+              <a href="work/real-time-inference.html">How that was found</a>.
+            </p>
+            <p>
+              Corrected an internal projection for scaling to 60,000 users from
+              $206k a month to $475&ndash;570k. It assumed 200 users per GPU
+              box; measured capacity was about 90. The recommendation was not to
+              build it, and it was not built.
+            </p>
+            <p>
+              Root-caused a Stripe webhook failure and wrote the repair for the
+              records it had corrupted: run dry-first, checksummed before and
+              after, with a written rollback.
+            </p>
+            <p>
+              Built a private scheduled pipeline that reconciles its state
+              against several third-party APIs and escalates drift to a human.
+              Running unattended on cron since June.
+            </p>
+          </div>
         </section>
 
         <section aria-labelledby="oss">
           <h2 id="oss">Open source</h2>
-          <ul class="rows">
-            <li>
-              <span class="name">pgoverlay</span>
-              <p>
-                Copy-on-write Postgres branches on plain Docker or Kubernetes,
-                on OverlayFS by default: every branch shares one read-only base.
-                Reads copy no table data, and a write copies the file it touches,
-                or only the blocks it changes on XFS or btrfs. Its server,
-                branchd, routes every branch through one port, and a GitHub App
-                gives each pull request a branch of its own.
-              </p>
-              <div class="links">
-                <a href="https://github.com/abd-ulbasit/pgoverlay" rel="noopener"
-                  >github.com/abd-ulbasit/pgoverlay</a
-                >
-                <a href="work/pgoverlay.html">case study</a>
-              </div>
-            </li>
-            <li>
-              <span class="name">upgradescope</span>
-              <p>
-                Kubernetes upgrade-readiness scanner. It read a live cluster or
-                rendered manifests and reported what would block an upgrade.
-                Archived since December 2026, with v0.3.1 as the last release:
-                other tools cover most of what it checks, and its core
-                problem, removed APIs, is shrinking.
-              </p>
-              <div class="links">
-                <a
-                  href="https://github.com/abd-ulbasit/upgradescope"
-                  rel="noopener"
-                  >github.com/abd-ulbasit/upgradescope</a
-                >
-              </div>
-            </li>
-            <li>
-              <span class="name">forgepoint</span>
-              <p>
-                Takes a model from training through serving and back to
-                retraining when it drifts, as a closed loop. The engineering
-                problem is that eleven services spread across as many databases
-                have to agree on what happened without a distributed
-                transaction. That includes a cancelled workflow that still has
-                to durably record that it was cancelled, on a context that is
-                already dead. Go on Kubernetes, gRPC and NATS JetStream.
-              </p>
-              <div class="links">
-                <a
-                  href="https://github.com/abd-ulbasit/forgepoint"
-                  rel="noopener"
-                  >github.com/abd-ulbasit/forgepoint</a
-                >
-              </div>
-            </li>
-            <li>
-              <span class="name">steward</span>
-              <p>
-                Kubernetes operator. A 20-line Application CRD provisions
-                Postgres, Redis and RabbitMQ, injects the credentials, and
-                reports configuration drift. The hard part is telling an
-                external edit apart from expected change, which it does by
-                comparing spec generation against last-reconciled generation.
-              </p>
-              <div class="links">
-                <a href="https://github.com/abd-ulbasit/steward" rel="noopener"
-                  >github.com/abd-ulbasit/steward</a
-                >
-              </div>
-            </li>
-            <li>
-              <span class="name">goqueue</span>
-              <p>
-                Distributed message queue in Go: append-only log, leader
-                election with no ZooKeeper or etcd, and a hierarchical timing
-                wheel for O(1) delayed delivery. A cancel racing a bucket drain
-                silently orphaned every remaining timer in that bucket for up to
-                7.76 days. No panic, no failing test, no log line.
-              </p>
-              <div class="links">
-                <a href="https://github.com/abd-ulbasit/goqueue" rel="noopener"
-                  >github.com/abd-ulbasit/goqueue</a
-                >
-              </div>
-            </li>
-            <li>
-              <span class="name">sluice</span>
-              <p>
-                L4/L7 proxy and load balancer with no dependencies in the
-                request path. Its circuit breaker's half-open state admitted
-                every caller (64 of 64 when 64 goroutines were released at
-                once), so it was a label rather than admission control. 8,000
-                concurrent proxied connections measured; the ceiling was my test
-                topology, not the proxy.
-              </p>
-              <div class="links">
-                <a href="https://github.com/abd-ulbasit/sluice" rel="noopener"
-                  >github.com/abd-ulbasit/sluice</a
-                >
-              </div>
-            </li>
-            <li>
-              <span class="name">bookstore-kubernetes-guide</span>
-              <p>
-                A 16-part, 115-chapter written guide taking one bookstore
-                application from a container to production EKS: networking,
-                security, GitOps, and the day-2 operations most guides stop
-                before. Two runnable example trees, with the Terraform
-                smoke-tested live against EKS. Published as a site, not a repo
-                of notes.
-              </p>
-              <div class="links">
-                <a
-                  href="https://abd-ulbasit.github.io/bookstore-kubernetes-guide/"
-                  rel="noopener"
-                  >read it</a
-                >
-                <a
-                  href="https://github.com/abd-ulbasit/bookstore-kubernetes-guide"
-                  rel="noopener"
-                  >github.com/abd-ulbasit/bookstore-kubernetes-guide</a
-                >
-              </div>
-            </li>
-          </ul>
-        </section>
-
-        <section aria-labelledby="closed">
-          <h2 id="closed">Closed source</h2>
-          <ul class="rows">
-            <li>
-              <span class="name">Media rendering &amp; distribution pipeline</span>
-              <span class="tag">private</span>
-              <p>
-                A data-driven system that turns a JSON scene graph into finished
-                1080p/4K video: TTS synthesis, word-level cue alignment,
-                React/SVG component rendering, and an ffmpeg assemble-and-verify
-                chain. A scheduler publishes across several third-party
-                platforms on a calendar and reconciles local state against each
-                platform's API, which always wins; drift escalates to a human.
-                Running unattended on cron since June.
-              </p>
-            </li>
-            <li>
-              <span class="name">Real-time inference backend</span
-              ><span class="tag">EliteITTeam</span>
-              <p>
-                ~120 on one L4 → 500 on four L40Ses under load test; 2,800 ms →
-                60 ms inference; 871 ms → 59 ms p50 once a
-                <code>broadcast=True</code> fan-out was removed. Three of my own
-                hypotheses were falsified along the way.
-              </p>
-              <div class="links">
-                <a href="work/real-time-inference.html">case study</a>
-              </div>
-            </li>
-            <li>
-              <span class="name">Payments incident and data repair</span
-              ><span class="tag">EliteITTeam</span>
-              <p>
-                Root-caused a Stripe webhook failure and wrote the repair for
-                the records it had corrupted: run dry-first, checksummed before
-                and after, with a written rollback. Also took a reporting
-                endpoint from 2.5 s to 650 ms along the way.
-              </p>
-            </li>
-          </ul>
+          <div>
+            <p>
+              <a href="https://github.com/abd-ulbasit/pgoverlay" rel="noopener"
+                >pgoverlay</a
+              >
+              makes copy-on-write Postgres branches on plain Docker or
+              Kubernetes. Branching a 5 GiB database went from 61.9 s to 1.9 s
+              after finding why it copied every file whole.
+              <a href="work/pgoverlay.html">The diagnosis</a>.
+            </p>
+            <p>
+              <a href="https://github.com/abd-ulbasit/forgepoint" rel="noopener"
+                >forgepoint</a
+              >
+              takes a model from training through serving and back to retraining
+              when it drifts, across eleven services with no distributed
+              transaction.
+            </p>
+            <p>
+              <a href="https://github.com/abd-ulbasit/steward" rel="noopener"
+                >steward</a
+              >
+              is a Kubernetes operator that provisions Postgres, Redis and
+              RabbitMQ from a 20-line resource and reports configuration drift.
+            </p>
+            <p>
+              <a href="https://github.com/abd-ulbasit/goqueue" rel="noopener"
+                >goqueue</a
+              >
+              is a distributed message queue in Go, with leader election and no
+              ZooKeeper or etcd.
+            </p>
+            <p>
+              <a href="https://github.com/abd-ulbasit/sluice" rel="noopener"
+                >sluice</a
+              >
+              is an L4/L7 proxy and load balancer, measured at 8,000 concurrent
+              proxied connections.
+            </p>
+            <p>
+              <a
+                href="https://abd-ulbasit.github.io/bookstore-kubernetes-guide/"
+                rel="noopener"
+                >The bookstore Kubernetes guide</a
+              >
+              takes one application from a container to production EKS in 115
+              chapters.
+            </p>
+            <p>
+              <a
+                href="https://github.com/abd-ulbasit/upgradescope"
+                rel="noopener"
+                >upgradescope</a
+              >
+              was a Kubernetes upgrade-readiness scanner. Archived December
+              2026.
+            </p>
+          </div>
         </section>
 
         <section aria-labelledby="writing">
           <h2 id="writing">Writing</h2>
-          <ul class="rows">
-            <li>
-              <span class="name">The 50 most-starred Helm charts, rendered for Kubernetes 1.37</span>
-              <p>
-                None of the 42 charts I could scan uses an API that Kubernetes
-                1.37 removes or deprecates, and three are blocked anyway:
-                cert-manager, Istio and the retired Ingress NGINX. Helm renders
-                all three without an error: it checks the chart's own
-                <code>kubeVersion</code>, not whether the project behind it
-                supports the target.
-              </p>
-              <div class="links">
-                <a href="posts/most-starred-helm-charts-kubernetes-1-37.html">Read</a>
-              </div>
-            </li>
-            <li>
-              <span class="name">A SELECT copied the whole table</span>
-              <p>
-                A copy-on-write Postgres branch that copied every table it read.
-                Postgres opens table files read-write even for a
-                <code>SELECT</code>, and OverlayFS copies a file up the moment it
-                is opened read-write. How pgoverlay v1.0.0 stopped it, and
-                the options measured and rejected on the way.
-              </p>
-              <div class="links">
-                <a href="posts/a-select-copied-the-whole-table.html">Read</a>
-              </div>
-            </li>
-          </ul>
+          <div>
+            <p>
+              <a href="posts/most-starred-helm-charts-kubernetes-1-37.html"
+                >The 50 most-starred Helm charts, rendered for Kubernetes 1.37</a
+              >
+            </p>
+            <p>
+              <a href="posts/a-select-copied-the-whole-table.html"
+                >A SELECT copied the whole table</a
+              >
+            </p>
+          </div>
         </section>
       </main>
 
@@ -330,9 +178,6 @@
           </li>
           <li><a href="mailto:basit@basit.engineer">basit@basit.engineer</a></li>
         </ul>
-        <p class="meta">
-          Pakistan · UTC+5 · remote for a UK team since September 2023
-        </p>
       </footer>
     </div>
   </body>
