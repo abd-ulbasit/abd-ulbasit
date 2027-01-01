@@ -75,9 +75,10 @@
           <p>
             A marketing campaign needed a real-time inference service to hold up
             in front of a live audience, at a scale the existing one could not
-            reach. Single-request inference was taking roughly 2.8 seconds, and
-            p50 latency climbed with concurrency until the experience stopped
-            being real-time in any sense a user would recognise.
+            reach. On the CPU, inference took roughly 2.8 seconds per frame.
+            Moving the four models onto a GPU cut that to 60 ms, but p50 latency
+            still climbed with concurrency until the experience stopped being
+            real-time in any sense a user would recognise.
           </p>
           <p>
             The instinct in the room, mine included, was that a GPU workload
@@ -176,7 +177,7 @@
                   <th scope="row">
                     Concurrent users (load test)<br />
                     <span class="sub"
-                      >GCP 1&times; L4, one process &rarr; AWS 4&times; L40S, 48
+                      >GCP 1&times; L4, one process &rarr; AWS 4&times; L40S, 24
                       containers</span
                     >
                   </th>
@@ -232,14 +233,20 @@
             box with four L40Ses.
           </p>
           <p>
-            The chip is the smallest part of it. Holding the fixed architecture
-            constant and varying only the GPU, one L4 carries about 150 users
-            and one L40S about 200, which is 1.78&times; the throughput
-            (84 to 150 fps) and well under the 3&times; the spec sheets imply
-            for this workload. Going from one L40S to four accounts for a
-            2.5&times; jump. The rest is the code: before the fan-out and
-            pinning fixes, adding hardware did not help at all, because the
-            constraint was a single Python process, not the GPU.
+            With the fixed code on single-GPU boxes, one L4 running 16
+            containers carried about 150 users and one L40S running 24 carried
+            about 200. Peak throughput was 1.78&times; higher on the L40S (150
+            fps against 84), well under the 3&times; the spec sheets imply.
+            Going from one L40S to four accounts for a 2.5&times; jump.
+          </p>
+          <p>
+            The code shows up when the box stays the same. On one L40S, 100
+            users got 89% delivery before the fan-out and pinning fixes, and 200
+            users got 99% after them. A bigger machine helped before the fixes
+            too: on one L4, going from 8 vCPU and 16 workers to 16 vCPU and 32
+            workers took delivery at 120 users from 91% to 99%. Four GPUs were
+            only tested after the fixes, so I cannot say what they would have
+            done without them.
           </p>
         </section>
 
@@ -256,13 +263,12 @@
               headroom and then never needed it. Part of that headroom was
               bought with three extra GPUs, and
               part of the baseline gap is an L4 against an L40S rather than
-              anything I wrote: at constant code that swap alone is worth
-              roughly 150 users to 200. The hardware was necessary: a single L40S with
-              more vCPU and more RAM was tested at 500 users and delivered
-              8.2%. It was not sufficient either, which is the whole point of
-              the case: four GPUs behind one Python process would have idled
-              the way one did. And the last stretch, 500 to 700, came from
-              container density on unchanged hardware.
+              anything I wrote: with the fixed code, one L4 carried roughly 150
+              users and one L40S roughly 200. The hardware was necessary: a
+              single L40S with more vCPU and more RAM was tested at 500 users
+              and delivered 8.2%. Whether four GPUs would have been enough
+              without the fixes, I did not test. And the last stretch, 500 to
+              700, came from container density on unchanged hardware.
             </p>
           </div>
           <p>

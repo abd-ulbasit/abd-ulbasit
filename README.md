@@ -57,14 +57,15 @@ instead. An idle counter is cheaper than a protocol-visible correctness bug.
 
 ## Eight milliseconds on the GPU, 2,400 Python calls around it
 
-A real-time inference service took 2.8 s per request while GPU utilisation sat
-between 0 and 13% under normal load, reaching 83% only at 150 concurrent users.
+A real-time inference service took 2.8 s per frame on the CPU. On a GPU the same
+work took 60 ms, and it still dropped frames at 150 concurrent users, with GPU
+utilisation between 0 and 13% under normal load and 83% only at 150.
 Inference itself was 8 ms per model, and around each of those
 8 ms were roughly 2,400 Python function calls. A bigger GPU makes the 8 ms
-smaller and does nothing at all to the rest, which is why buying hardware had
-not helped: the ceiling was a single Python process, not the accelerator.
-Fixing the fan-out is what made four GPUs usable in the first place. Proved to
-500 concurrent under load test, on four L40Ses.
+smaller and does nothing at all to the rest: the ceiling was the Python around
+the model, not the accelerator. Proved to 500 concurrent under load test, on
+four L40Ses. Those were only tested after I fixed a bug that sent every response
+to every connected client.
 
 ---
 
