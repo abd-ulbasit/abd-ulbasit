@@ -90,8 +90,8 @@
         <section>
           <h2>Three explanations that did not survive</h2>
           <p>
-            Rather than argue about it, I built a sweep: seven configurations,
-            one variable moved at a time, each one designed so that a specific
+            Rather than argue about it, I built a sweep: seven configurations
+            under the same kind of load, each one designed so that a specific
             explanation would produce a specific number if it were true.
           </p>
           <p>
@@ -146,8 +146,10 @@
             connected client: a <code>broadcast=True</code> on a path that only
             ever needed to reach one. That makes per-message cost scale with the
             number of people connected, which is the worst possible shape for a
-            system whose entire goal is to hold more people. Removing it took
-            p50 from <strong>871 ms to 59 ms</strong> on its own.
+            system whose entire goal is to hold more people. Removing it, and
+            pinning each user to one container in the same step, took p50 from
+            <strong>1,383 ms to 59 ms</strong> at 100 users, in a load test on
+            one AWS box with a single L40S.
           </p>
         </section>
 
@@ -156,11 +158,11 @@
           <div class="scroll">
             <table>
               <caption>
-                Measured on the campaign configuration. Concurrency and delivery
-                rate come from load testing, not from production traffic. The
-                baseline and the result also run on different hardware, so the
-                GPU is named on every row rather than left implied. See the
-                caveat below; it matters.
+                Concurrency, delivery rate and p50 come from load testing, not
+                from production traffic. For concurrent users and inference, the
+                baseline and the result also run on different hardware, so every
+                row names it rather than leaving it implied. See the caveat
+                below; it matters.
               </caption>
               <thead>
                 <tr>
@@ -190,13 +192,19 @@
                   <td class="num">700</td>
                 </tr>
                 <tr>
-                  <th scope="row">Inference</th>
+                  <th scope="row">
+                    Inference, four models per frame<br />
+                    <span class="sub">CPU only &rarr; GCP 1&times; L4</span>
+                  </th>
                   <td class="num">2,800 ms</td>
                   <td class="num">60 ms</td>
                 </tr>
                 <tr>
-                  <th scope="row">p50, realtime path</th>
-                  <td class="num">871 ms</td>
+                  <th scope="row">
+                    p50, realtime path (load test, 100 users)<br />
+                    <span class="sub">same 1&times; L40S, 24 containers</span>
+                  </th>
+                  <td class="num">1,383 ms</td>
                   <td class="num">59 ms</td>
                 </tr>
               </tbody>
